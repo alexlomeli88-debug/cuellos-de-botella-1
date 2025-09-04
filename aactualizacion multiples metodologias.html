@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detector de Cuellos de Botella - Manufactura</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --lean: #9b59b6;
+            --toc: #1abc9c;
+            --tqm: #d35400;
+            --sixsigma: #8e44ad;
+            --history: #16a085;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--dark) 100%);
+            color: white;
+            padding: 25px 0;
+            text-align: center;
+            margin-bottom: 30px;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .card-title i {
+            margin-right: 10px;
+            font-size: 1.8rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        button {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        button i {
+            margin-right: 8px;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-danger {
+            background-color: var(--accent);
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        
+        .btn-history {
+            background-color: var(--history);
+        }
+        
+        .btn-history:hover {
+            background-color: #138a72;
+        }
+        
+        .station {
+            background-color: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            position: relative;
+            transition: all 0.3s;
+        }
+        
+        .station:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .station-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .station-title {
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+        
+        .bottleneck {
+            border: 2px solid var(--accent);
+            background-color: rgba(231, 76, 60, 0.1);
+        }
+        
+        .bottleneck-marker {
+            background-color: var(--accent);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+        
+        .results-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .throughput {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--secondary);
+            text-align: center;
+            margin: 15px 0;
+            padding: 15px;
+            background-color: rgba(52, 152, 219, 0.1);
+            border-radius: 8px;
+        }
+        
+        .recommendation {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-left: 4px solid var(--secondary);
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+        
+        .methodology-tag {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            color: white;
+        }
+        
+        .tag-lean {
+            background-color: var(--lean);
+        }
+        
+        .tag-toc {
+            background-color: var(--toc);
+        }
+        
+        .tag-tqm {
+            background-color: var(--tqm);
+        }
+        
+        .tag-sixsigma {
+            background-color: var(--sixsigma);
+        }
+        
+        .tag-history {
+            background-color: var(--history);
+        }
+        
+        .tag-mixed {
+            background: linear-gradient(45deg, var(--lean), var(--toc), var(--sixsigma));
+        }
+        
+        .visualization {
+            height: 200px;
+            background-color: white;
+            border-radius: 8px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #ddd;
+        }
+        
+        .process-bar {
+            height: 30px;
+            background-color: var(--secondary);
+            position: absolute;
+            top: 85px;
+            transition: width 0.5s;
+        }
+        
+        .station-node {
+            position: absolute;
+            top: 70px;
+            width: 60px;
+            height: 60px;
+            background-color: var(--light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border: 3px solid #fff;
+            box-shadow: 0 0 0 3px var(--secondary);
+            transition: all 0.3s;
+        }
+        
+        .station-node.bottleneck {
+            box-shadow: 0 0 0 3px var(--accent);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .methodology-info {
+            background-color: rgba(155, 89, 182, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid var(--lean);
+        }
+        
+        .methodology-description {
+            margin-top: 10px;
+            font-style: italic;
+        }
+        
+        .methodology-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .methodology-option {
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .methodology-option:hover {
+            border-color: var(--secondary);
+            transform: translateY(-5px);
+        }
+        
+        .methodology-option.selected {
+            border-color: var(--secondary);
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+        
+        .methodology-option.multiple {
+            border: 2px dashed var(--secondary);
+        }
+        
+        .methodology-option h4 {
+            margin: 10px 0;
+            color: var(--primary);
+        }
+        
+        .methodology-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--secondary);
+        }
+        
+        .checkmark {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 20px;
+            height: 20px;
+            background-color: var(--success);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .methodology-option.selected .checkmark {
+            opacity: 1;
+        }
+        
+        .combined-methods {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .combined-method {
+            display: flex;
+            align-items: center;
+            background-color: rgba(52, 152, 219, 0.1);
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .combined-method .remove-method {
+            margin-left: 8px;
+            cursor: pointer;
+            color: var(--accent);
+            font-weight: bold;
+        }
+        
+        /* Estilos para gráficos históricos */
+        .history-section {
+            margin-top: 30px;
+            border-top: 2px solid var(--light);
+            padding-top: 20px;
+        }
+        
+        .history-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            height: 400px;
+            position: relative;
+        }
+        
+        .chart-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+            text-align: center;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--secondary);
+            color: var(--secondary);
+            font-weight: 600;
+        }
+        
+        .tab:hover:not(.active) {
+            border-bottom: 3px solid #aaa;
+        }
+        
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .history-table th, .history-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .history-table th {
+            background-color: var(--light);
+            font-weight: 600;
+        }
+        
+        .history-table tr:hover {
+            background-color: rgba(236, 240, 241, 0.5);
+        }
+        
+        .no-history {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        
+        @media (max-width: 768px) {
+            .results-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .methodology-selector {
+                grid-template-columns: 1fr;
+            }
+            
+            .history-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .chart-container {
+                height: 300px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js para gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1><i class="fas fa-industry"></i> Detector de Cuellos de Botella</h1>
+            <p class="subtitle">Optimiza tu proceso de manufactura identificando ineficiencias y aplicando metodologías de mejora</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="card">
+            <h2 class="card-title"><i class="fas fa-sliders-h"></i> Configuración del Proceso</h2>
+            
+            <div class="form-group">
+                <label for="process-name">Nombre del Proceso:</label>
+                <input type="text" id="process-name" placeholder="Ej: Línea de ensamblaje de smartphones">
+            </div>
+            
+            <div class="form-group">
+                <label for="station-count">Número de Estaciones de Trabajo:</label>
+                <input type="number" id="station-count" min="2" max="10" value="3">
+            </div>
+            
+            <button id="setup-process" class="btn-success">
+                <i class="fas fa-cog"></i> Configurar Estaciones
+            </button>
+        </div>
+        
+        <div class="card" id="methodology-container">
+            <h2 class="card-title"><i class="fas fa-project-diagram"></i> Metodología de Mejora</h2>
+            
+            <p>Seleccione una o múltiples metodologías que desea aplicar para el análisis y mejora del proceso:</p>
+            
+            <div class="methodology-selector">
+                <div class="methodology-option" data-method="lean">
+                    <div class="checkmark"><i class="fas fa-check"></i></div>
+                    <div class="methodology-icon">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </div>
+                    <h4>Lean Manufacturing</h4>
+                    <p>Enfocada en eliminar desperdicios</p>
+                </div>
+                
+                <div class="methodology-option" data-method="toc">
+                    <div class="checkmark"><i class="fas fa-check"></i></div>
+                    <div class="methodology-icon">
+                        <i class="fas fa-bottle"></i>
+                    </div>
+                    <h4>Teoría de Restricciones</h4>
+                    <p>Gestión de cuellos de botella</p>
+                </div>
+                
+                <div class="methodology-option" data-method="sixsigma">
+                    <div class="checkmark"><i class="fas fa-check"></i></div>
+                    <div class="methodology-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h4>Six Sigma</h4>
+                    <p>Reducción de variabilidad</p>
+                </div>
+                
+                <div class="methodology-option" data-method="tqm">
+                    <div class="checkmark"><i class="fas fa-check"></i></div>
+                    <div class="methodology-icon">
+                        <i class="fas fa-medal"></i>
+                    </div>
+                    <h4>TQM</h4>
+                    <p>Calidad total</p>
+                </div>
+                
+                <div class="methodology-option multiple" id="multiple-methods">
+                    <div class="methodology-icon">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                    <h4>Combinación Personalizada</h4>
+                    <p>Seleccione múltiples metodologías</p>
+                </div>
+            </div>
+            
+            <div id="selected-methods-container" style="display: none;">
+                <h4>Metodologías seleccionadas:</h4>
+                <div class="combined-methods" id="combined-methods-list">
+                    <!-- Las metodologías seleccionadas aparecerán aquí -->
+                </div>
+            </div>
+            
+            <div class="methodology-info" id="methodology-info">
+                <h3 id="selected-method-name">Seleccione una metodología</h3>
+                <p id="selected-method-desc">Por favor, elija una o más metodologías de la lista para ver sus detalles y recomendaciones específicas.</p>
+            </div>
+        </div>
+        
+        <div class="card" id="stations-container" style="display: none;">
+            <h2 class="card-title"><i class="fas fa-laptop-code"></i> Estaciones de Trabajo</h2>
+            <div id="stations-list"></div>
+            <button id="analyze-btn" class="btn-success">
+                <i class="fas fa-search"></i> Analizar Proceso
+            </button>
+            <button id="save-analysis" class="btn-history" style="margin-left: 10px;">
+                <i class="fas fa-save"></i> Guardar Análisis
+            </button>
+        </div>
+        
+        <div class="card" id="results-container" style="display: none;">
+            <h2 class="card-title"><i class="fas fa-chart-bar"></i> Resultados del Análisis</h2>
+            
+            <div class="visualization" id="process-visualization">
+                <!-- La visualización se generará con JavaScript -->
+            </div>
+            
+            <div class="throughput" id="throughput-result"></div>
+            
+            <div class="results-container">
+                <div>
+                    <h3><i class="fas fa-laptop-code"></i> Estaciones de Trabajo</h3>
+                    <div id="stations-results"></div>
+                </div>
+                
+                <div>
+                    <h3><i class="fas fa-lightbulb"></i> Recomendaciones</h3>
+                    <div id="recommendations"></div>
+                </div>
+            </div>
+            
+            <!-- Sección de gráficos históricos -->
+            <div class="history-section">
+                <h3><i class="fas fa-history"></i> Historial de Rendimiento</h3>
+                
+                <div class="history-controls">
+                    <div>
+                        <button id="show-history" class="btn-history">
+                            <i class="fas fa-chart-line"></i> Ver Gráficos Históricos
+                        </button>
+                    </div>
+                    <div>
+                        <label for="history-range">Mostrar últimos:</label>
+                        <select id="history-range">
+                            <option value="7">7 días</option>
+                            <option value="30" selected>30 días</option>
+                            <option value="90">90 días</option>
+                            <option value="365">1 año</option>
+                            <option value="all">Todo</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div id="history-content" style="display: none;">
+                    <div class="tabs">
+                        <div class="tab active" data-tab="throughput">Throughput</div>
+                        <div class="tab" data-tab="efficiency">Eficiencia</div>
+                        <div class="tab" data-tab="bottlenecks">Cuellos de Botella</div>
+                        <div class="tab" data-tab="table">Tabla de Datos</div>
+                    </div>
+                    
+                    <div id="throughput-chart" class="chart-container">
+                        <div class="chart-title">Evolución del Throughput</div>
+                        <canvas id="throughputChart"></canvas>
+                    </div>
+                    
+                    <div id="efficiency-chart" class="chart-container" style="display: none;">
+                        <div class="chart-title">Eficiencia por Estación</div>
+                        <canvas id="efficiencyChart"></canvas>
+                    </div>
+                    
+                    <div id="bottlenecks-chart" class="chart-container" style="display: none;">
+                        <div class="chart-title">Frecuencia de Cuellos de Botella</div>
+                        <canvas id="bottlenecksChart"></canvas>
+                    </div>
+                    
+                    <div id="history-table-container" style="display: none;">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Throughput (u/h)</th>
+                                    <th>Cuello de Botella</th>
+                                    <th>Metodología</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body">
+                                <!-- Los datos se llenarán con JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div id="no-history-message" class="no-history" style="display: none;">
+                        <i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 15px;"></i>
+                        <p>No hay datos históricos disponibles.</p>
+                        <p>Realice y guarde análisis para ver gráficos históricos.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const setupProcessBtn = document.getElementById('setup-process');
+            const analyzeBtn = document.getElementById('analyze-btn');
+            const saveAnalysisBtn = document.getElementById('save-analysis');
+            const showHistoryBtn = document.getElementById('show-history');
+            const stationCountInput = document.getElementById('station-count');
+            const stationsList = document.getElementById('stations-list');
+            const stationsContainer = document.getElementById('stations-container');
+            const resultsContainer = document.getElementById('results-container');
+            const stationsResults = document.getElementById('stations-results');
+            const processVisualization = document.getElementById('process-visualization');
+            const throughputResult = document.getElementById('throughput-result');
+            const recommendations = document.getElementById('recommendations');
+            const methodologyOptions = document.querySelectorAll('.methodology-option');
+            const selectedMethodName = document.getElementById('selected-method-name');
+            const selectedMethodDesc = document.getElementById('selected-method-desc');
+            const historyContent = document.getElementById('history-content');
+            const historyRange = document.getElementById('history-range');
+            const tabs = document.querySelectorAll('.tab');
+            const noHistoryMessage = document.getElementById('no-history-message');
+            const historyTableBody = document.getElementById('history-table-body');
+            const multipleMethodsOption = document.getElementById('multiple-methods');
+            const selectedMethodsContainer = document.getElementById('selected-methods-container');
+            const combinedMethodsList = document.getElementById('combined-methods-list');
+            
+            // Referencias a los gráficos
+            let throughputChart = null;
+            let efficiencyChart = null;
+            let bottlenecksChart = null;
+            
+            let stations = [];
+            let selectedMethods = [];
+            let currentAnalysis = null;
+            let historicalData = [];
+            
+            // Cargar datos históricos del localStorage
+            function loadHistoricalData() {
+                const savedData = localStorage.getItem('bottleneckAnalyzerHistory');
+                if (savedData) {
+                    historicalData = JSON.parse(savedData);
+                }
+            }
+            
+            // Guardar datos históricos en el localStorage
+            function saveHistoricalData() {
+                localStorage.setItem('bottleneckAnalyzerHistory', JSON.stringify(historicalData));
+            }
+            
+            // Inicializar datos históricos
+            loadHistoricalData();
+            
+            // Metodologías disponibles
+            const methodologies = {
+                lean: {
+                    name: "Lean Manufacturing",
+                    description: "Metodología enfocada en la eliminación de desperdicios (muda) y la optimización de flujos de valor para el cliente. Se centra en crear más valor con menos recursos.",
+                    recommendations: {
+                        bottleneck: "Aplique herramientas Lean como Value Stream Mapping para identificar y eliminar desperdicios en esta estación. Considere implementar 5S para mejorar la organización y eficiencia.",
+                        general: "Implemente flujo continuo y sistema pull para reducir inventarios. Utilice herramientas como Kanban para gestionar el flujo de materiales. Aplique Kaizen para mejora continua."
+                    }
+                },
+                toc: {
+                    name: "Teoría de Restricciones (TOC)",
+                    description: "Metodología que se enfoca en identificar y gestionar las restricciones o cuellos de botella que limitan el rendimiento de un sistema.",
+                    recommendations: {
+                        bottleneck: "Esta es la restricción que determina el throughput de todo el sistema. Optimice esta estación primero antes de mejorar otras áreas. Asegure que siempre tenga materiales disponibles.",
+                        general: "Siga los cinco pasos de TOC: Identificar la restricción, Explotar la restricción, Subordinar todo a la restricción, Elevar la restricción, y Repetir el proceso. Utilice buffers para proteger la restricción de variaciones."
+                    }
+                },
+                sixsigma: {
+                    name: "Six Sigma",
+                    description: "Enfoque basado en datos para eliminar defectos y reducir variabilidad en los procesos mediante la aplicación de proyectos DMAIC (Definir, Medir, Analizar, Mejorar, Controlar).",
+                    recommendations: {
+                        bottleneck: "Realice un análisis DMAIC en esta estación. Utilice herramientas estadísticas para identificar causas raíz de la variabilidad y el tiempo excesivo de procesamiento.",
+                        general: "Implemente control estadístico de proceso (SPC) para monitorear el rendimiento. Establezca métricas Six Sigma para medir la capacidad del proceso. Utilice diseño de experimentos (DOE) para optimizar parámetros."
+                    }
+                },
+                tqm: {
+                    name: "Total Quality Management (TQM)",
+                    description: "Enfoque de gestión integral que busca la participación de todos los miembros de una organización en la mejora de procesos, productos, servicios y cultura laboral.",
+                    recommendations: {
+                        bottleneck: "Forme un círculo de calidad para analizar los problemas en esta estación. Implemente herramientas de calidad como diagramas de Pareto y de causa-efecto para identificar áreas de mejora.",
+                        general: "Establezca políticas de calidad claras y objetivos medibles. Fomente la participación de todos los empleados en iniciativas de mejora. Implemente benchmarking contra mejores prácticas de la industria."
+                    }
+                }
+            };
+            
+            // Combinaciones predefinidas de metodologías
+            const methodologyCombinations = {
+                "lean-toc": {
+                    name: "Lean + TOC",
+                    description: "Combina la eliminación de desperdicios de Lean Manufacturing con la gestión de restricciones de la Teoría de Restricciones.",
+                    recommendations: {
+                        bottleneck: "Aplique Value Stream Mapping para identificar desperdicios y luego enfoque los esfuerzos en optimizar la restricción del sistema. Utilice herramientas TOC para proteger la restricción de variaciones.",
+                        general: "Implemente un sistema híbrido que utilice herramientas Lean para eliminar desperdicios en todo el proceso y TOC para gestionar y optimizar el cuello de botella principal."
+                    }
+                },
+                "sixsigma-tqm": {
+                    name: "Six Sigma + TQM",
+                    description: "Combina el enfoque basado en datos de Six Sigma con la gestión de calidad total del TQM.",
+                    recommendations: {
+                        bottleneck: "Realice un análisis DMAIC con herramientas estadísticas para identificar causas raíz y luego implemente círculos de calidad para mantener las mejoras a largo plazo.",
+                        general: "Establezca un sistema de gestión de calidad que utilice herramientas estadísticas de Six Sigma para el análisis y mejora, y los principios de TQM para involucrar a toda la organización en la búsqueda de la calidad."
+                    }
+                },
+                "lean-sixsigma": {
+                    name: "Lean Six Sigma",
+                    description: "Metodología híbrida que combina la velocidad de Lean con el rigor estadístico de Six Sigma.",
+                    recommendations: {
+                        bottleneck: "Aplique herramientas Lean para eliminar desperdicios y luego utilice análisis estadístico de Six Sigma para reducir la variabilidad en la estación de restricción.",
+                        general: "Implemente un enfoque DMAIC mejorado con herramientas Lean. Utilice Value Stream Mapping para identificar oportunidades y luego herramientas estadísticas para cuantificar y validar las mejoras."
+                    }
+                }
+            };
+            
+            // Configurar eventos para selección de metodología
+            methodologyOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    const method = this.dataset.method;
+                    
+                    if (method) {
+                        // Si es la opción de múltiples métodos
+                        if (method === "multiple") {
+                            // No hacer nada especial, permitir selección múltiple
+                            return;
+                        }
+                        
+                        // Si ya está seleccionado, quitarlo
+                        if (this.classList.contains('selected')) {
+                            this.classList.remove('selected');
+                            selectedMethods = selectedMethods.filter(m => m !== method);
+                        } else {
+                            // Si no está seleccionado, agregarlo
+                            this.classList.add('selected');
+                            selectedMethods.push(method);
+                        }
+                        
+                        updateSelectedMethodsUI();
+                    }
+                });
+            });
+            
+            // Actualizar la interfaz de métodos seleccionados
+            function updateSelectedMethodsUI() {
+                // Actualizar la lista de métodos seleccionados
+                combinedMethodsList.innerHTML = '';
+                
+                if (selectedMethods.length === 0) {
+                    selectedMethodsContainer.style.display = 'none';
+                    selectedMethodName.textContent = 'Seleccione una metodología';
+                    selectedMethodDesc.textContent = 'Por favor, elija una o más metodologías de la lista para ver sus detalles y recomendaciones específicas.';
+                    return;
+                }
+                
+                selectedMethodsContainer.style.display = 'block';
+                
+                // Agregar cada método seleccionado a la lista
+                selectedMethods.forEach(method => {
+                    const methodEl = document.createElement('div');
+                    methodEl.className = 'combined-method';
+                    methodEl.innerHTML = `
+                        <span class="methodology-tag tag-${method}">${methodologies[method].name}</span>
+                        <span class="remove-method" data-method="${method}">×</span>
+                    `;
+                    combinedMethodsList.appendChild(methodEl);
+                });
+                
+                // Agregar eventos para eliminar métodos
+                document.querySelectorAll('.remove-method').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const methodToRemove = this.dataset.method;
+                        selectedMethods = selectedMethods.filter(m => m !== methodToRemove);
+                        
+                        // Actualizar la selección visual
+                        document.querySelector(`.methodology-option[data-method="${methodToRemove}"]`).classList.remove('selected');
+                        
+                        updateSelectedMethodsUI();
+                    });
+                });
+                
+                // Actualizar la información de metodología
+                if (selectedMethods.length === 1) {
+                    const method = methodologies[selectedMethods[0]];
+                    selectedMethodName.textContent = method.name;
+                    selectedMethodDesc.textContent = method.description;
+                } else {
+                    // Verificar si es una combinación predefinida
+                    const sortedMethods = [...selectedMethods].sort();
+                    const combinationKey = sortedMethods.join('-');
+                    
+                    if (methodologyCombinations[combinationKey]) {
+                        const combination = methodologyCombinations[combinationKey];
+                        selectedMethodName.textContent = combination.name;
+                        selectedMethodDesc.textContent = combination.description;
+                    } else {
+                        // Combinación personalizada
+                        selectedMethodName.textContent = 'Combinación Personalizada';
+                        selectedMethodDesc.textContent = `Ha seleccionado una combinación personalizada de ${selectedMethods.length} metodologías: ${selectedMethods.map(m => methodologies[m].name).join(', ')}. Esta combinación aprovecha lo mejor de cada enfoque para una mejora integral del proceso.`;
+                    }
+                }
+            }
+            
+            // Configurar el proceso con el número de estaciones
+            setupProcessBtn.addEventListener('click', function() {
+                if (selectedMethods.length === 0) {
+                    alert('Por favor, seleccione al menos una metodología primero');
+                    return;
+                }
+                
+                const stationCount = parseInt(stationCountInput.value);
+                
+                if (stationCount < 2) {
+                    alert('El proceso debe tener al menos 2 estaciones');
+                    return;
+                }
+                
+                stations = [];
+                stationsList.innerHTML = '';
+                
+                for (let i = 1; i <= stationCount; i++) {
+                    const stationHTML = `
+                        <div class="station" data-id="${i}">
+                            <div class="station-header">
+                                <span class="station-title">Estación ${i}</span>
+                            </div>
+                            <div class="form-group">
+                                <label for="station-${i}-name">Nombre:</label>
+                                <input type="text" id="station-${i}-name" placeholder="Ej: Soldadura de componentes">
+                            </div>
+                            <div class="form-group">
+                                <label for="station-${i}-time">Tiempo de Procesamiento (minutos):</label>
+                                <input type="number" id="station-${i}-time" min="1" value="${5 + i}">
+                            </div>
+                            <div class="form-group">
+                                <label for="station-${i}-resources">Recursos asignados:</label>
+                                <input type="number" id="station-${i}-resources" min="1" value="1">
+                            </div>
+                        </div>
+                    `;
+                    
+                    stationsList.innerHTML += stationHTML;
+                }
+                
+                stationsContainer.style.display = 'block';
+                
+                // Scroll to stations
+                stationsContainer.scrollIntoView({ behavior: 'smooth' });
+            });
+            
+            // Analizar el proceso
+            analyzeBtn.addEventListener('click', function() {
+                if (selectedMethods.length === 0) {
+                    alert('Por favor, seleccione al menos una metodología primero');
+                    return;
+                }
+                
+                // Recopilar datos de las estaciones
+                const stationElements = document.querySelectorAll('.station');
+                stations = [];
+                
+                stationElements.forEach(stationEl => {
+                    const id = stationEl.dataset.id;
+                    const name = document.getElementById(`station-${id}-name`).value || `Estación ${id}`;
+                    const time = parseFloat(document.getElementById(`station-${id}-time`).value);
+                    const resources = parseInt(document.getElementById(`station-${id}-resources`).value);
+                    
+                    stations.push({
+                        id: parseInt(id),
+                        name,
+                        time,
+                        resources,
+                        efficiency: 0,
+                        isBottleneck: false
+                    });
+                });
+                
+                // Calcular eficiencias y detectar cuellos de botella
+                calculateEfficiencies();
+                detectBottlenecks();
+                
+                // Mostrar resultados
+                displayResults();
+                
+                resultsContainer.style.display = 'block';
+                
+                // Scroll to results
+                resultsContainer.scrollIntoView({ behavior: 'smooth' });
+            });
+            
+            // Guardar análisis actual en el historial
+            saveAnalysisBtn.addEventListener('click', function() {
+                if (!currentAnalysis) {
+                    alert('No hay análisis para guardar. Realice un análisis primero.');
+                    return;
+                }
+                
+                const processName = document.getElementById('process-name').value || 'Proceso sin nombre';
+                
+                // Crear registro histórico
+                const historyRecord = {
+                    id: Date.now(),
+                    timestamp: new Date().toISOString(),
+                    processName: processName,
+                    methodology: selectedMethods.join('+'),
+                    throughput: currentAnalysis.throughput,
+                    stations: currentAnalysis.stations,
+                    bottleneck: currentAnalysis.bottleneck
+                };
+                
+                // Agregar al historial
+                historicalData.unshift(historyRecord);
+                
+                // Guardar en localStorage
+                saveHistoricalData();
+                
+                alert('Análisis guardado correctamente en el historial.');
+            });
+            
+            // Mostrar/ocultar gráficos históricos
+            showHistoryBtn.addEventListener('click', function() {
+                if (historicalData.length === 0) {
+                    noHistoryMessage.style.display = 'block';
+                    historyContent.style.display = 'none';
+                } else {
+                    noHistoryMessage.style.display = 'none';
+                    historyContent.style.display = 'block';
+                    updateHistoryCharts();
+                }
+            });
+            
+            // Cambiar rango de datos históricos
+            historyRange.addEventListener('change', function() {
+                updateHistoryCharts();
+            });
+            
+            // Cambiar pestañas en la sección de histórico
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Desactivar todas las pestañas
+                    tabs.forEach(t => t.classList.remove('active'));
+                    
+                    // Activar la pestaña clickeada
+                    this.classList.add('active');
+                    
+                    // Ocultar todos los contenidos
+                    document.getElementById('throughput-chart').style.display = 'none';
+                    document.getElementById('efficiency-chart').style.display = 'none';
+                    document.getElementById('bottlenecks-chart').style.display = 'none';
+                    document.getElementById('history-table-container').style.display = 'none';
+                    
+                    // Mostrar el contenido correspondiente
+                    const tabName = this.dataset.tab;
+                    if (tabName === 'throughput') {
+                        document.getElementById('throughput-chart').style.display = 'block';
+                    } else if (tabName === 'efficiency') {
+                        document.getElementById('efficiency-chart').style.display = 'block';
+                    } else if (tabName === 'bottlenecks') {
+                        document.getElementById('bottlenecks-chart').style.display = 'block';
+                    } else if (tabName === 'table') {
+                        document.getElementById('history-table-container').style.display = 'block';
+                        updateHistoryTable();
+                    }
+                });
+            });
+            
+            // Calcular eficiencias de cada estación
+            function calculateEfficiencies() {
+                // Calcular tiempo normalizado (tiempo por recurso)
+                stations.forEach(station => {
+                    station.normalizedTime = station.time / station.resources;
+                });
+                
+                // Encontrar el tiempo máximo (cuello de botella)
+                const maxTime = Math.max(...stations.map(s => s.normalizedTime));
+                
+                // Calcular eficiencia para cada estación
+                stations.forEach(station => {
+                    station.efficiency = (maxTime / station.normalizedTime) * 100;
+                });
+            }
+            
+            // Detectar cuellos de botella
+            function detectBottlenecks() {
+                // Encontrar el tiempo máximo normalizado
+                const maxTime = Math.max(...stations.map(s => s.normalizedTime));
+                
+                // Marcar estaciones con tiempo normalizado igual al máximo como cuellos de botella
+                stations.forEach(station => {
+                    station.isBottleneck = station.normalizedTime === maxTime;
+                });
+            }
+            
+            // Mostrar resultados
+            function displayResults() {
+                // Mostrar estaciones con resultados
+                stationsResults.innerHTML = '';
+                
+                stations.forEach(station => {
+                    const stationResultHTML = `
+                        <div class="station ${station.isBottleneck ? 'bottleneck' : ''}">
+                            ${station.isBottleneck ? '<span class="bottleneck-marker">Cuello de botella</span>' : ''}
+                            <div class="station-header">
+                                <span class="station-title">${station.name}</span>
+                            </div>
+                            <p><strong>Tiempo de procesamiento:</strong> ${station.time} minutos</p>
+                            <p><strong>Recursos:</strong> ${station.resources}</p>
+                            <p><strong>Tiempo normalizado:</strong> ${station.normalizedTime.toFixed(2)} minutos/recurso</p>
+                            <p><strong>Eficiencia:</strong> ${station.efficiency.toFixed(1)}%</p>
+                        </div>
+                    `;
+                    
+                    stationsResults.innerHTML += stationResultHTML;
+                });
+                
+                // Calcular y mostrar throughput
+                const bottleneckTime = Math.max(...stations.map(s => s.normalizedTime));
+                const throughputPerHour = 60 / bottleneckTime;
+                throughputResult.textContent = `Throughput máximo: ${throughputPerHour.toFixed(2)} unidades/hora`;
+                
+                // Guardar análisis actual
+                const bottleneckStation = stations.find(s => s.isBottleneck);
+                currentAnalysis = {
+                    throughput: throughputPerHour,
+                    stations: stations.map(s => ({
+                        id: s.id,
+                        name: s.name,
+                        efficiency: s.efficiency,
+                        isBottleneck: s.isBottleneck
+                    })),
+                    bottleneck: bottleneckStation ? bottleneckStation.name : 'Ninguno'
+                };
+                
+                // Generar recomendaciones
+                generateRecommendations();
+                
+                // Visualizar el proceso
+                visualizeProcess();
+            }
+            
+            // Generar recomendaciones basadas en el análisis
+            function generateRecommendations() {
+                recommendations.innerHTML = '';
+                
+                // Encontrar todas las estaciones que son cuellos de botella
+                const bottlenecks = stations.filter(station => station.isBottleneck);
+                
+                if (bottlenecks.length === 0) {
+                    recommendations.innerHTML = `
+                        <div class="recommendation">
+                            <p>¡Excelente! No se detectaron cuellos de botella en el proceso.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Si hay múltiples metodologías seleccionadas
+                if (selectedMethods.length > 1) {
+                    // Verificar si es una combinación predefinida
+                    const sortedMethods = [...selectedMethods].sort();
+                    const combinationKey = sortedMethods.join('-');
+                    
+                    if (methodologyCombinations[combinationKey]) {
+                        const combination = methodologyCombinations[combinationKey];
+                        
+                        bottlenecks.forEach(bottleneck => {
+                            const recHTML = `
+                                <div class="recommendation">
+                                    <h4>${bottleneck.name} es un cuello de botella</h4>
+                                    <p>Esta estación limita la producción a ${(60 / bottleneck.normalizedTime).toFixed(2)} unidades por hora.</p>
+                                    <span class="methodology-tag tag-mixed">${combination.name}</span>
+                                    <p>${combination.recommendations.bottleneck}</p>
+                                </div>
+                            `;
+                            
+                            recommendations.innerHTML += recHTML;
+                        });
+                        
+                        // Recomendación general
+                        const generalRec = `
+                            <div class="recommendation">
+                                <h4>Recomendaciones generales</h4>
+                                <span class="methodology-tag tag-mixed">${combination.name}</span>
+                                <p>${combination.recommendations.general}</p>
+                            </div>
+                        `;
+                        
+                        recommendations.innerHTML += generalRec;
+                    } else {
+                        // Combinación personalizada - generar recomendaciones combinadas
+                        bottlenecks.forEach(bottleneck => {
+                            let combinedBottleneckRec = "";
+                            
+                            selectedMethods.forEach(method => {
+                                combinedBottleneckRec += `<p><strong>${methodologies[method].name}:</strong> ${methodologies[method].recommendations.bottleneck}</p>`;
+                            });
+                            
+                            const recHTML = `
+                                <div class="recommendation">
+                                    <h4>${bottleneck.name} es un cuello de botella</h4>
+                                    <p>Esta estación limita la producción a ${(60 / bottleneck.normalizedTime).toFixed(2)} unidades por hora.</p>
+                                    ${combinedBottleneckRec}
+                                </div>
+                            `;
+                            
+                            recommendations.innerHTML += recHTML;
+                        });
+                        
+                        // Recomendación general
+                        let combinedGeneralRec = "";
+                        
+                        selectedMethods.forEach(method => {
+                            combinedGeneralRec += `<p><strong>${methodologies[method].name}:</strong> ${methodologies[method].recommendations.general}</p>`;
+                        });
+                        
+                        const generalRec = `
+                            <div class="recommendation">
+                                <h4>Recomendaciones generales</h4>
+                                ${combinedGeneralRec}
+                            </div>
+                        `;
+                        
+                        recommendations.innerHTML += generalRec;
+                    }
+                } else {
+                    // Solo una metodología seleccionada
+                    const method = methodologies[selectedMethods[0]];
+                    
+                    bottlenecks.forEach(bottleneck => {
+                        const recHTML = `
+                            <div class="recommendation">
+                                <h4>${bottleneck.name} es un cuello de botella</h4>
+                                <p>Esta estación limita la producción a ${(60 / bottleneck.normalizedTime).toFixed(2)} unidades por hora.</p>
+                                <span class="methodology-tag tag-${selectedMethods[0]}">${method.name}</span>
+                                <p>${method.recommendations.bottleneck}</p>
+                            </div>
+                        `;
+                        
+                        recommendations.innerHTML += recHTML;
+                    });
+                    
+                    // Recomendación general
+                    const generalRec = `
+                        <div class="recommendation">
+                            <h4>Recomendaciones generales</h4>
+                            <span class="methodology-tag tag-${selectedMethods[0]}">${method.name}</span>
+                            <p>${method.recommendations.general}</p>
+                        </div>
+                    `;
+                    
+                    recommendations.innerHTML += generalRec;
+                }
+            }
+            
+            // Visualizar el proceso
+            function visualizeProcess() {
+                processVisualization.innerHTML = '';
+                
+                // Crear barra de proceso
+                const processBar = document.createElement('div');
+                processBar.className = 'process-bar';
+                processBar.style.width = '100%';
+                processVisualization.appendChild(processBar);
+                
+                // Crear nodos para cada estación
+                const totalWidth = processVisualization.offsetWidth - 60; // Ajustar por el ancho de los nodos
+                const spacing = totalWidth / (stations.length - 1);
+                
+                stations.forEach((station, index) => {
+                    const node = document.createElement('div');
+                    node.className = `station-node ${station.isBottleneck ? 'bottleneck' : ''}`;
+                    node.style.left = `${index * spacing}px`;
+                    node.textContent = station.id;
+                    node.title = `${station.name}\nEficiencia: ${station.efficiency.toFixed(1)}%`;
+                    
+                    processVisualization.appendChild(node);
+                });
+            }
+            
+            // Actualizar gráficos históricos
+            function updateHistoryCharts() {
+                const range = historyRange.value;
+                let filteredData = historicalData;
+                
+                if (range !== 'all') {
+                    const days = parseInt(range);
+                    const cutoffDate = new Date();
+                    cutoffDate.setDate(cutoffDate.getDate() - days);
+                    
+                    filteredData = historicalData.filter(record => {
+                        return new Date(record.timestamp) >= cutoffDate;
+                    });
+                }
+                
+                // Si no hay datos después del filtrado
+                if (filteredData.length === 0) {
+                    noHistoryMessage.style.display = 'block';
+                    historyContent.style.display = 'none';
+                    return;
+                }
+                
+                // Preparar datos para gráficos
+                const labels = filteredData.map(record => {
+                    const date = new Date(record.timestamp);
+                    return date.toLocaleDateString();
+                }).reverse();
+                
+                const throughputData = filteredData.map(record => record.throughput).reverse();
+                
+                // Obtener nombres únicos de estaciones para el gráfico de eficiencia
+                const allStations = [];
+                filteredData.forEach(record => {
+                    record.stations.forEach(station => {
+                        if (!allStations.find(s => s.id === station.id)) {
+                            allStations.push({ id: station.id, name: station.name });
+                        }
+                    });
+                });
+                
+                // Preparar datos de eficiencia por estación
+                const efficiencyDatasets = allStations.map(station => {
+                    return {
+                        label: `Estación ${station.id}`,
+                        data: filteredData.map(record => {
+                            const stationRecord = record.stations.find(s => s.id === station.id);
+                            return stationRecord ? stationRecord.efficiency : 0;
+                        }).reverse(),
+                        borderColor: getColorForStation(station.id),
+                        backgroundColor: 'rgba(0, 0, 0, 0)',
+                        tension: 0.1
+                    };
+                });
+                
+                // Preparar datos de frecuencia de cuellos de botella
+                const bottleneckCounts = {};
+                allStations.forEach(station => {
+                    bottleneckCounts[station.id] = 0;
+                });
+                
+                filteredData.forEach(record => {
+                    record.stations.forEach(station => {
+                        if (station.isBottleneck) {
+                            bottleneckCounts[station.id]++;
+                        }
+                    });
+                });
+                
+                const bottleneckLabels = allStations.map(station => `Estación ${station.id}`);
+                const bottleneckData = allStations.map(station => bottleneckCounts[station.id]);
+                const bottleneckColors = allStations.map(station => getColorForStation(station.id));
+                
+                // Crear o actualizar gráfico de throughput
+                if (throughputChart) {
+                    throughputChart.destroy();
+                }
+                
+                const throughputCtx = document.getElementById('throughputChart').getContext('2d');
+                throughputChart = new Chart(throughputCtx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Throughput (unidades/hora)',
+                            data: throughputData,
+                            borderColor: 'rgb(52, 152, 219)',
+                            backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                            fill: true,
+                            tension: 0.1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                title: {
+                                    display: true,
+                                    text: 'Unidades por hora'
+                                }
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Fecha'
+                                }
+                            }
+                        }
+                    }
+                });
+                
+                // Crear o actualizar gráfico de eficiencia
+                if (efficiencyChart) {
+                    efficiencyChart.destroy();
+                }
+                
+                const efficiencyCtx = document.getElementById('efficiencyChart').getContext('2d');
+                efficiencyChart = new Chart(efficiencyCtx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: efficiencyDatasets
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                title: {
+                                    display: true,
+                                    text: 'Eficiencia (%)'
+                                }
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Fecha'
+                                }
+                            }
+                        }
+                    }
+                });
+                
+                // Crear o actualizar gráfico de cuellos de botella
+                if (bottlenecksChart) {
+                    bottlenecksChart.destroy();
+                }
+                
+                const bottlenecksCtx = document.getElementById('bottlenecksChart').getContext('2d');
+                bottlenecksChart = new Chart(bottlenecksCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: bottleneckLabels,
+                        datasets: [{
+                            label: 'Veces como cuello de botella',
+                            data: bottleneckData,
+                            backgroundColor: bottleneckColors,
+                            borderColor: bottleneckColors.map(color => color.replace('0.6', '1')),
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Frecuencia'
+                                }
+                            }
+                        }
+                    }
+                });
+                
+                // Actualizar tabla de datos
+                updateHistoryTable(filteredData);
+            }
+            
+            // Actualizar tabla de datos históricos
+            function updateHistoryTable(data = historicalData) {
+                historyTableBody.innerHTML = '';
+                
+                data.forEach(record => {
+                    const date = new Date(record.timestamp);
+                    const formattedDate = date.toLocaleDateString();
+                    const formattedTime = date.toLocaleTimeString();
+                    
+                    // Determinar la etiqueta de metodología
+                    let methodologyLabel = '';
+                    if (record.methodology.includes('+')) {
+                        methodologyLabel = `<span class="methodology-tag tag-mixed">Múltiple</span>`;
+                    } else {
+                        methodologyLabel = `<span class="methodology-tag tag-${record.methodology}">${methodologies[record.methodology].name}</span>`;
+                    }
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${formattedDate}<br><small>${formattedTime}</small></td>
+                        <td>${record.throughput.toFixed(2)}</td>
+                        <td>${record.bottleneck}</td>
+                        <td>${methodologyLabel}</td>
+                        <td>
+                            <button class="view-record" data-id="${record.id}" title="Ver detalles">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="delete-record" data-id="${record.id}" title="Eliminar">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    
+                    historyTableBody.appendChild(row);
+                });
+                
+                // Agregar eventos a los botones
+                document.querySelectorAll('.view-record').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = this.dataset.id;
+                        viewRecord(id);
+                    });
+                });
+                
+                document.querySelectorAll('.delete-record').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = this.dataset.id;
+                        deleteRecord(id);
+                    });
+                });
+            }
+            
+            // Ver un registro histórico
+            function viewRecord(id) {
+                const record = historicalData.find(r => r.id == id);
+                if (!record) return;
+                
+                alert(`Detalles del análisis:\n\nFecha: ${new Date(record.timestamp).toLocaleString()}\nProceso: ${record.processName}\nThroughput: ${record.throughput.toFixed(2)} u/h\nCuello de botella: ${record.bottleneck}\nMetodología: ${record.methodology}`);
+            }
+            
+            // Eliminar un registro histórico
+            function deleteRecord(id) {
+                if (!confirm('¿Está seguro de que desea eliminar este registro?')) return;
+                
+                historicalData = historicalData.filter(r => r.id != id);
+                saveHistoricalData();
+                
+                // Actualizar la tabla
+                updateHistoryTable();
+                
+                // Actualizar gráficos si es necesario
+                if (historyContent.style.display !== 'none') {
+                    updateHistoryCharts();
+                }
+            }
+            
+            // Función auxiliar para obtener colores para las estaciones
+            function getColorForStation(stationId) {
+                const colors = [
+                    'rgba(231, 76, 60, 0.6)',    // Rojo
+                    'rgba(52, 152, 219, 0.6)',   // Azul
+                    'rgba(46, 204, 113, 0.6)',   // Verde
+                    'rgba(155, 89, 182, 0.6)',   // Púrpura
+                    'rgba(241, 196, 15, 0.6)',   // Amarillo
+                    'rgba(230, 126, 34, 0.6)',   // Naranja
+                    'rgba(149, 165, 166, 0.6)',  // Gris
+                    'rgba(26, 188, 156, 0.6)',   // Turquesa
+                    'rgba(211, 84, 0, 0.6)',     // Calabaza
+                    'rgba(52, 73, 94, 0.6)'      // Azul oscuro
+                ];
+                
+                return colors[stationId % colors.length];
+            }
+        });
+    </script>
+</body>
+</html>
